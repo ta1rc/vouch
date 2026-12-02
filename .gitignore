@@ -1,0 +1,19 @@
+# Xcode
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+build/
+.swiftpm/
+*.xcworkspace/xcuserdata/
+
+# Secrets
+Config/Secrets.xcconfig
+.env
+.env.*
+
+# Tooling
+.claude/
+CLAUDE.md
+.DS_Store
+supabase/.temp/
+.build/
