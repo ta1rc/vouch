@@ -53,6 +53,16 @@ final class SupabaseBackend: Backend {
         _ = try await client.auth.verifyOTP(email: email, token: code, type: .email)
     }
 
+    func signUp(email: String, password: String) async throws {
+        let response = try await client.auth.signUp(email: email, password: password)
+        // With email confirmation on, no session exists until the link is tapped.
+        if response.session == nil { throw AppError.confirmEmail }
+    }
+
+    func signIn(email: String, password: String) async throws {
+        _ = try await client.auth.signIn(email: email, password: password)
+    }
+
     func signOut() async throws {
         try await client.auth.signOut()
         await urlCache.removeAll()

@@ -62,7 +62,7 @@ struct SignInView: View {
         .paperBackground()
         .sheet(isPresented: $showEmail) {
             EmailSignInView()
-                .presentationDetents([.medium])
+                .presentationDetents([.large])
                 .presentationCornerRadius(32)
         }
     }
@@ -112,55 +112,71 @@ struct SignInView: View {
     }
 }
 
+/// Email + password while email codes need a custom mail sender.
+/// The one-time-code methods stay on Backend for when that's set up.
 private struct EmailSignInView: View {
     @Environment(AppModel.self) private var model
+
+    enum Mode: String, CaseIterable, Identifiable {
+        case signIn = "Sign in"
+        case signUp = "Create account"
+        var id: String { rawValue }
+    }
+
+    @State private var mode: Mode = .signIn
     @State private var email = ""
-    @State private var code = ""
-    @State private var codeSent = false
+    @State private var password = ""
     @State private var errorMessage: String?
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(codeSent ? "Check your inbox" : "Your email")
-                .font(Typeface.display(28))
-            Text(codeSent ? "We sent a 6-digit code to \(email)." : "We'll send you a code. No password to remember.")
-                .foregroundStyle(Palette.inkSoft)
+    private var trimmedEmail: String { email.trimmingCharacters(in: .whitespaces).lowercased() }
+    private var canSubmit: Bool { trimmedEmail.contains("@") && password.count >= (mode == .signUp ? 8 : 1) }
 
-            if codeSent {
-                SoftField(placeholder: "123456", text: $code)
-                    .keyboardType(.numberPad)
-                    .textContentType(.oneTimeCode)
-            } else {
-                SoftField(placeholder: "you@example.com", text: $email)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Picker("Mode", selection: $mode) {
+                ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
             }
+            .pickerStyle(.segmented)
+
+            SoftField(placeholder: "you@example.com", text: $email)
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+
+            SecureField(mode == .signUp ? "Password (8+ characters)" : "Password", text: $password)
+                .textContentType(mode == .signUp ? .newPassword : .password)
+                .font(Typeface.display(22))
+                .padding(.horizontal, 20)
+                .frame(minHeight: 62)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.line))
+                .submitLabel(.go)
+                .onSubmit { if canSubmit { Task { await submit() } } }
 
             ErrorNote(message: errorMessage)
             Spacer()
 
-            AsyncButton { await submit() } label: { Text(codeSent ? "Sign in" : "Send code") }
+            AsyncButton { await submit() } label: { Text(mode.rawValue) }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(codeSent ? code.count < 6 : !email.contains("@"))
+                .disabled(!canSubmit)
         }
         .foregroundStyle(Palette.ink)
         .padding(28)
         .paperBackground()
+        .onChange(of: mode) { errorMessage = nil }
     }
 
     private func submit() async {
         errorMessage = nil
         do {
-            if codeSent {
-                try await model.backend.verifyEmailCode(email: email, code: code)
-            } else {
-                try await model.backend.sendEmailCode(to: email.trimmingCharacters(in: .whitespaces).lowercased())
-                withAnimation { codeSent = true }
+            switch mode {
+            case .signIn: try await model.backend.signIn(email: trimmedEmail, password: password)
+            case .signUp: try await model.backend.signUp(email: trimmedEmail, password: password)
             }
         } catch {
-            errorMessage = codeSent ? "That code didn't work. Check it and try again." : AppError.from(error).localizedDescription
+            Haptics.warn()
+            errorMessage = AppError.from(error).localizedDescription
         }
     }
 }

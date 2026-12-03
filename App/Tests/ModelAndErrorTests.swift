@@ -92,6 +92,7 @@ struct AppErrorTests {
         let cases: [AppError] = [
             .outsideWindow, .circleFull, .invalidInviteCode, .alreadyNudged, .nudgeLimit,
             .cameraUnavailable, .cameraDenied, .notConfigured, .network,
+            .wrongCredentials, .accountExists, .weakPassword, .confirmEmail,
         ]
         for error in cases {
             #expect(!(error.errorDescription ?? "").isEmpty)

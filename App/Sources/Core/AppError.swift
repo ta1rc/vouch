@@ -11,6 +11,10 @@ enum AppError: LocalizedError, Equatable {
     case cameraDenied
     case notConfigured
     case network
+    case wrongCredentials
+    case accountExists
+    case weakPassword
+    case confirmEmail
     case unknown(String)
 
     var errorDescription: String? {
@@ -24,6 +28,10 @@ enum AppError: LocalizedError, Equatable {
         case .cameraDenied: "Proof needs the camera. You can allow it in Settings."
         case .notConfigured: "The app isn't connected to its server yet."
         case .network: "Couldn't reach the server. Check your connection and try again."
+        case .wrongCredentials: "That email and password don't match."
+        case .accountExists: "There's already an account with this email. Sign in instead."
+        case .weakPassword: "Use at least 8 characters for your password."
+        case .confirmEmail: "Check your inbox to confirm your email, then sign in."
         case .unknown(let message): message
         }
     }
@@ -38,6 +46,11 @@ enum AppError: LocalizedError, Equatable {
             ("invalid_code", .invalidInviteCode),
             ("already_nudged", .alreadyNudged),
             ("nudge_limit", .nudgeLimit),
+            ("invalid_credentials", .wrongCredentials),
+            ("Invalid login credentials", .wrongCredentials),
+            ("user_already_exists", .accountExists),
+            ("User already registered", .accountExists),
+            ("weak_password", .weakPassword),
         ]
         if let match = known.first(where: { text.contains($0.0) }) { return match.1 }
         if error is URLError { return .network }

@@ -37,6 +37,8 @@ actor DemoBackend: Backend {
     func signInWithApple(idToken: String, nonce: String) async throws { await signIn() }
     func sendEmailCode(to email: String) async throws { try await Task.sleep(for: .milliseconds(400)) }
     func verifyEmailCode(email: String, code: String) async throws { await signIn() }
+    func signUp(email: String, password: String) async throws { await signIn() }
+    func signIn(email: String, password: String) async throws { await signIn() }
 
     func signOut() async throws {
         signedIn = false

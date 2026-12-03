@@ -11,6 +11,8 @@ protocol Backend: Sendable {
     func signInWithApple(idToken: String, nonce: String) async throws
     func sendEmailCode(to email: String) async throws
     func verifyEmailCode(email: String, code: String) async throws
+    func signUp(email: String, password: String) async throws
+    func signIn(email: String, password: String) async throws
     func signOut() async throws
     func deleteAccount() async throws
 
