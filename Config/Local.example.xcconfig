@@ -1,0 +1,8 @@
+// Copy to Local.xcconfig for per-machine signing (git-ignored).
+// Your team ID is in Xcode > Settings > Accounts.
+APP_DEVELOPMENT_TEAM = YOURTEAMID
+
+// Free (Personal Team) accounts can't use Sign in with Apple and need a
+// bundle ID nobody else has registered. Paid accounts can drop these two lines.
+APP_ENTITLEMENTS = App/PersonalTeam.entitlements
+APP_BUNDLE_ID = app.accountability.ios.yourname

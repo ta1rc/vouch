@@ -17,3 +17,4 @@ CLAUDE.md
 .DS_Store
 supabase/.temp/
 .build/
+Config/Local.xcconfig
