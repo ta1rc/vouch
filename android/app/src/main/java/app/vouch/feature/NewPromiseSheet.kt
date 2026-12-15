@@ -54,6 +54,7 @@ import app.vouch.data.Category
 import app.vouch.data.DemoStore
 import app.vouch.data.ProofKind
 import app.vouch.data.ProofWindow
+import app.vouch.feature.pose.Exercise
 import app.vouch.ui.CategoryScene
 import app.vouch.ui.Display
 import app.vouch.ui.PrimaryButton
@@ -71,7 +72,7 @@ private enum class When(val label: String, val window: ProofWindow?) {
 }
 
 private val suggestions = mapOf(
-    Category.Gym to "20 squats",
+    Category.Gym to "5 push-ups",
     Category.Run to "Run 3 km",
     Category.Walk to "Walk after dinner",
     Category.Read to "Read 20 pages",
@@ -89,7 +90,8 @@ fun NewPromiseSheet(store: DemoStore, onDismiss: () -> Unit) {
     var category by remember { mutableStateOf(Category.Gym) }
     var title by remember { mutableStateOf("") }
     var countReps by remember { mutableStateOf(true) }
-    var target by remember { mutableIntStateOf(20) }
+    var target by remember { mutableIntStateOf(5) }
+    var exercise by remember { mutableStateOf(Exercise.Pushup) }
     var whenPick by remember { mutableStateOf(When.Anytime) }
     val shownTitle = title.ifBlank { suggestions[category].orEmpty().ifBlank { "Your promise" } }
     val repsAllowed = category == Category.Gym
@@ -118,7 +120,7 @@ fun NewPromiseSheet(store: DemoStore, onDismiss: () -> Unit) {
                 Column(Modifier.padding(16.dp)) {
                     Text(shownTitle, fontFamily = Display, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = if (title.isBlank()) c.inkSoft else c.ink)
                     Text(
-                        "${whenPick.label} · " + if (repsAllowed && countReps) "$target reps, counted live" else "photo, checked on-device",
+                        "${whenPick.label} · " + if (repsAllowed && countReps) "$target ${exercise.label}, counted live" else "photo, checked on-device",
                         fontSize = 13.sp, color = c.inkSoft,
                     )
                 }
@@ -153,8 +155,15 @@ fun NewPromiseSheet(store: DemoStore, onDismiss: () -> Unit) {
                         Chip("Photo", selected = !countReps, modifier = Modifier.weight(1f)) { countReps = false }
                     }
                     AnimatedVisibility(countReps) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(10, 20, 30, 50).forEach { n -> Chip("$n", selected = target == n, modifier = Modifier.weight(1f)) { target = n } }
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Exercise.entries.forEach { e ->
+                                    Chip(e.label.replaceFirstChar { it.uppercase() }, selected = exercise == e, modifier = Modifier.weight(1f)) { exercise = e }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(5, 10, 20, 30).forEach { n -> Chip("$n", selected = target == n, modifier = Modifier.weight(1f)) { target = n } }
+                            }
                         }
                     }
                 }
@@ -171,7 +180,7 @@ fun NewPromiseSheet(store: DemoStore, onDismiss: () -> Unit) {
                     title = title.ifBlank { suggestions[category].orEmpty().ifBlank { category.label } }.trim(),
                     category = category,
                     window = whenPick.window,
-                    proof = if (repsAllowed && countReps) ProofKind.Reps(target) else ProofKind.Photo,
+                    proof = if (repsAllowed && countReps) ProofKind.Reps(target, exercise) else ProofKind.Photo,
                 )
                 close()
             }

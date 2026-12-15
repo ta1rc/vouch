@@ -1,6 +1,7 @@
 package app.vouch.data
 
 import androidx.compose.ui.graphics.Color
+import app.vouch.feature.pose.Exercise
 import java.time.LocalTime
 
 enum class Category(val label: String, val emoji: String) {
@@ -28,7 +29,7 @@ sealed interface ProofKind {
     /** A live photo, checked on the phone. */
     data object Photo : ProofKind
     /** Reps counted live by the camera. */
-    data class Reps(val target: Int) : ProofKind
+    data class Reps(val target: Int, val exercise: Exercise = Exercise.Squat) : ProofKind
 }
 
 data class ProofWindow(val start: LocalTime, val end: LocalTime) {

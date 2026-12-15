@@ -75,7 +75,8 @@ import app.vouch.data.DemoStore
 import app.vouch.data.ProofKind
 import app.vouch.feature.pose.Point
 import app.vouch.feature.pose.PoseEngine
-import app.vouch.feature.pose.SquatCounter
+import app.vouch.feature.pose.Exercise
+import app.vouch.feature.pose.RepCounter
 import app.vouch.ui.Motion
 import app.vouch.ui.PrimaryButton
 import app.vouch.ui.oceanColors
@@ -93,14 +94,17 @@ private val Bones = listOf(
 @Composable
 fun RepCounterScreen(store: DemoStore, nav: NavHostController, goalId: String) {
     val goal = store.goal(goalId)
-    val target = (goal?.proof as? ProofKind.Reps)?.target ?: 10
+    val reps = goal?.proof as? ProofKind.Reps
+    val target = reps?.target ?: 10
+    val exercise = reps?.exercise ?: Exercise.Squat
     BackHandler { nav.popBackStack() }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0E0D0C))) {
         CompositionLocalProvider(LocalOcean provides CameraPalette) { WithCameraPermission {
             RepCounter(
-                title = goal?.title ?: "Squats",
+                title = goal?.title ?: exercise.label,
                 target = target,
+                exercise = exercise,
                 onClose = { nav.popBackStack() },
                 onDone = { reps ->
                     store.seal(goalId, reps = reps)
@@ -112,13 +116,14 @@ fun RepCounterScreen(store: DemoStore, nav: NavHostController, goalId: String) {
 }
 
 @Composable
-private fun RepCounter(title: String, target: Int, onClose: () -> Unit, onDone: (Int) -> Unit) {
+private fun RepCounter(title: String, target: Int, exercise: Exercise, onClose: () -> Unit, onDone: (Int) -> Unit) {
     val c = oceanColors
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val haptics = LocalHapticFeedback.current
 
-    val counter = remember { SquatCounter() }
+    val counter = remember { RepCounter(exercise) }
+    var inPosition by remember { mutableStateOf(false) }
     var reps by remember { mutableIntStateOf(0) }
     var depth by remember { mutableFloatStateOf(0f) }
     var pose by remember { mutableStateOf<List<Point>?>(null) }
@@ -135,11 +140,12 @@ private fun RepCounter(title: String, target: Int, onClose: () -> Unit, onDone: 
             inferenceMs = ms
             delegate = d
             pose = lms
-            if (lms != null && lms.size >= 29) {
+            if (lms != null && lms.size >= 33) {
                 lastSeen = System.currentTimeMillis()
                 if (!finished) {
-                    val repDone = counter.update(lms[23], lms[25], lms[27], lms[24], lms[26], lms[28])
+                    val repDone = counter.update(lms)
                     depth = counter.depth
+                    inPosition = counter.inPosition
                     if (repDone) {
                         reps = counter.reps
                         if (reps >= target) finished = true
@@ -243,9 +249,9 @@ private fun RepCounter(title: String, target: Int, onClose: () -> Unit, onDone: 
                 .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AnimatedVisibility(!inView && !finished, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
+            AnimatedVisibility((!inView || !inPosition) && !finished, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
                 Text(
-                    "Prop the phone up and step back until your whole body is in view.",
+                    exercise.setupHint,
                     color = Color.White, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 16.dp).clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.4f)).padding(14.dp),
                 )

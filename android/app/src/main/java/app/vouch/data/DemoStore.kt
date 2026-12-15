@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import app.vouch.feature.pose.Exercise
 import java.time.LocalTime
 import java.util.UUID
 
@@ -89,7 +90,7 @@ class DemoStore {
         val now = LocalTime.now()
         val openWindow = ProofWindow(now.minusHours(1).withMinute(0), now.plusHours(2).withMinute(0))
         val goals = listOf(
-            Goal("squats", "20 squats", Category.Gym, openWindow, ProofKind.Reps(20)),
+            Goal("pushups", "5 push-ups", Category.Gym, openWindow, ProofKind.Reps(5, Exercise.Pushup)),
             Goal("read", "Read 20 pages", Category.Read, null, ProofKind.Photo),
             Goal("meal", "Home-cooked dinner", Category.Meal, ProofWindow(LocalTime.of(19, 0), LocalTime.of(22, 30)), ProofKind.Photo),
         )
