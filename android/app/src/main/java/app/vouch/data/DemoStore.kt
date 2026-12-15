@@ -88,7 +88,11 @@ class DemoStore {
 
     private fun seed(): State {
         val now = LocalTime.now()
-        val openWindow = ProofWindow(now.minusHours(1).withMinute(0), now.plusHours(2).withMinute(0))
+        // A window that's open right now, kept inside today so it never wraps past midnight.
+        val openWindow = ProofWindow(
+            if (now.hour == 0) LocalTime.MIDNIGHT else now.minusHours(1).withMinute(0),
+            if (now.hour >= 22) LocalTime.of(23, 59) else now.plusHours(2).withMinute(0),
+        )
         val goals = listOf(
             Goal("pushups", "5 push-ups", Category.Gym, openWindow, ProofKind.Reps(5, Exercise.Pushup)),
             Goal("read", "Read 20 pages", Category.Read, null, ProofKind.Photo),
