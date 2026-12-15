@@ -27,7 +27,7 @@ Your phone checks every proof itself, so nobody can fake it and nothing leaves t
 ## Why
 
 Most people know which habits they want. They drop them because nobody notices when they skip.
-Friends help, but in a group chat proof is easy to fake: an old photo, a screenshot, a "done ✅".
+Friends help, but in a group chat proof is easy to fake: an old photo, a screenshot, a "done ".
 So people stop taking it seriously and the habit fades within a couple of weeks.
 
 Vouch keeps the friends and fixes the proof.
