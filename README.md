@@ -1,13 +1,112 @@
-# Accountability
+<div align="center">
 
-A place where small circles of friends share daily, weekly and long-term goals and keep each other honest with raw, in-the-moment photo proof.
+# Vouch
 
-## Stack
+**Daily promises your friends can trust.**
 
-- **iOS app**: Swift 6, SwiftUI, iOS 17+, Observation. Project generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `project.yml`.
-- **Backend**: [Supabase](https://supabase.com) (Postgres, Auth, Storage). Schema and security rules live in `supabase/migrations`.
+A private circle of up to 15 friends who keep small daily promises together.
+Your phone checks every proof itself, so nobody can fake it and nothing leaves the device unless you share it.
 
-## Run it
+![Android](https://img.shields.io/badge/Android-Jetpack%20Compose-1C1B1A?style=flat-square&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-1C1B1A?style=flat-square&logo=kotlin&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/On--device-MediaPipe-E8572E?style=flat-square)
+![iOS](https://img.shields.io/badge/iOS-SwiftUI-1C1B1A?style=flat-square&logo=apple&logoColor=white)
+![Supabase](https://img.shields.io/badge/Backend-Supabase-1C1B1A?style=flat-square&logo=supabase&logoColor=white)
+
+<br>
+
+<img src="docs/screenshots/today.png" width="200" alt="Today">&nbsp;
+<img src="docs/screenshots/goal.png" width="200" alt="A promise">&nbsp;
+<img src="docs/screenshots/circle.png" width="200" alt="Circle">&nbsp;
+<img src="docs/screenshots/you.png" width="200" alt="You">
+
+</div>
+
+---
+
+## Why
+
+Most people know which habits they want. They drop them because nobody notices when they skip.
+Friends help, but in a group chat proof is easy to fake: an old photo, a screenshot, a "done ✅".
+So people stop taking it seriously and the habit fades within a couple of weeks.
+
+Vouch keeps the friends and fixes the proof.
+
+## How it works
+
+1. **Make a promise.** Something small and specific, with a time window you choose. "20 squats, 6 to 9 pm." "Read 20 pages, any time."
+2. **Prove it live.** Open the camera inside the window. No gallery, no uploads from your camera roll.
+3. **Your phone checks it.** On-device models confirm the proof is real before your circle sees it.
+4. **Your circle sees it.** Friends react, nudge whoever is behind, and the weekly board keeps everyone honest.
+
+## What runs on the phone
+
+Everything below runs locally on the device. It works offline and no photo or video is sent anywhere for analysis.
+
+| Feature | Model | What it does |
+| --- | --- | --- |
+| **Rep counting** | MediaPipe Pose Landmarker (lite) | Tracks 33 body points from the front camera at around 17 ms per frame on GPU and counts full reps from joint angles. Half reps and single-frame jitter don't count. |
+| **Photo check** | EfficientNet-Lite2 image classifier | Checks that a proof photo matches the kind of promise (a book for reading, a plate for dinner, weights for the gym). |
+| **Screen detection** | Same classifier | Rejects photos of monitors, laptops, TVs and screenshots, the most common way to fake proof. |
+
+Proof that couldn't be matched can still be shared, but your circle sees it as *not checked*. Honest, without being harsh.
+
+<div align="center">
+<img src="docs/screenshots/today-groups.png" width="200" alt="Grouped Today screen">&nbsp;
+<img src="docs/screenshots/new-promise.png" width="200" alt="New promise">&nbsp;
+<img src="docs/screenshots/circle-feed.png" width="200" alt="Circle feed">
+</div>
+
+## Features
+
+- **Today**, grouped into *Do now*, *Any time*, *Later today*, *Kept* and *Slipped*, with a daily ring, streak and a short, honest coach line
+- **Cards that zoom open** into each promise, with its week at a glance and friends doing the same thing
+- **Live rep counter** with a body overlay, depth meter and haptic tick on every rep
+- **Photo proof** with an on-device check and a clear verdict before you share
+- **Circles** of up to 15 friends, with a weekly leaderboard, nudges and reactions
+- **You**: streak, weekly score and a five-week history
+- **Light and dark** themes, built around warm paper, ink and a single ember accent
+
+## Privacy
+
+- Proof is checked on your phone. Photos only go to your own circle, and only if you choose to share them.
+- No ads, no public feed, no follower counts.
+- Every table in the backend is protected by row level security, and proof photos live in a private bucket.
+
+## Project layout
+
+```
+android/                 Android app (Kotlin, Jetpack Compose)
+  app/src/main/java/app/vouch/
+    data/                models and the demo circle
+    feature/             Today, Circle, You, capture, rep counter
+      pose/              pose engine and rep counting logic
+      proof/             on-device photo check
+    ui/                  theme, type and shared components
+  app/src/main/assets/   on-device models
+App/                     iOS app (Swift, SwiftUI)
+supabase/migrations/     database schema, security rules and storage policies
+```
+
+## Run the Android app
+
+Requirements: Android Studio (or the Android SDK command line tools), JDK 17+, and a phone on Android 10 or newer.
+
+```bash
+cd android
+./gradlew installDebug
+```
+
+Turn on **USB debugging** in Developer options and plug the phone in first. The app starts with a demo circle so you can try everything straight away.
+
+Run the unit tests:
+
+```bash
+cd android
+./gradlew testDebugUnitTest
+```
+
+## Run the iOS app
 
 ```bash
 brew install xcodegen      # once
@@ -15,41 +114,28 @@ xcodegen generate
 open Accountability.xcodeproj
 ```
 
-Without a backend configured, debug builds run in **demo mode**: an in-memory backend with a seeded circle. Join with code `SUNRISE`. In the simulator, the camera screen offers a test photo.
+Debug builds without a backend run in demo mode with a seeded circle. Join with code `SUNRISE`.
 
-## Connect a real backend
+## Connect the backend
 
-1. Create a Supabase project (choose the Mumbai region).
+1. Create a Supabase project (Mumbai region works well for India).
 2. In the SQL editor, run `supabase/migrations/20261202000000_init.sql`.
 3. Copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig` and fill in the host and anon key from Project Settings → API.
-4. Enable sign-in providers under Authentication → Providers:
-   - **Email**: works immediately (6-digit code).
-   - **Apple**: needs an Apple Developer account. Add your bundle ID as a client ID.
-5. Set your team and bundle ID (`APP_BUNDLE_ID` in `Config/Shared.xcconfig`), then build.
+4. Enable Email (and optionally Apple) under Authentication → Providers.
 
-## Layout
+Never put the service role key in the app.
 
-```
-App/Sources
-  App/         entry point, session state (AppModel), tab shell
-  Core/        models, time-window logic, errors, Backend protocol + Supabase and demo implementations
-  Design/      palette, type, components, scene backdrops
-  Features/    Auth, Onboarding, Today, Capture, Circle, You
-supabase/migrations   schema, row level security, storage policies
-```
+## Roadmap
 
-## Security model
+- [x] On-device rep counting
+- [x] On-device photo check and screen detection
+- [x] Grouped Today, Circle and You screens
+- [ ] Live circles synced between phones on the Android app
+- [ ] On-device coach that writes an evening review
+- [ ] Steps and workouts from Health Connect as automatic proof
+- [ ] Front and back camera captured together
 
-- Every table has row level security: people only ever see circles they belong to.
-- The server stamps every check-in's time and rejects proof outside the goal's window, so the clock on the phone can't be used to cheat.
-- Proof photos are re-encoded on device (location and other metadata stripped) and stored in a private bucket, served through short-lived signed URLs.
-- Circles cap at 15 members; nudges are rate limited in the database.
-- Account deletion is built in (App Store requirement).
+## Credits
 
-## Illustrations
-
-Goal cards show simple placeholder landscapes. To use commissioned art, add images named `scene-run`, `scene-gym`, `scene-read`, `scene-mind`, `scene-study`, `scene-sleep`, `scene-food` and `scene-other` to `Assets.xcassets`. They replace the placeholders automatically.
-
-## Not built yet
-
-Push notifications (needs APNs keys), live updates, Apple Health proof, App Attest, streaks and weekly review, avatars, invite links, Android.
+- Pose and image models from [MediaPipe](https://ai.google.dev/edge/mediapipe) (Apache 2.0)
+- [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Manrope](https://fonts.google.com/specimen/Manrope) fonts (SIL Open Font License)
