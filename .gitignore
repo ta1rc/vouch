@@ -12,9 +12,16 @@ Config/Secrets.xcconfig
 .env.*
 
 # Tooling
-.claude/
-CLAUDE.md
 .DS_Store
 supabase/.temp/
 .build/
 Config/Local.xcconfig
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+*.apk
+*.aab
