@@ -53,6 +53,8 @@ import app.vouch.feature.GoalDetailScreen
 import app.vouch.feature.RepCounterScreen
 import app.vouch.feature.TodayScreen
 import app.vouch.feature.YouScreen
+import app.vouch.feature.mentor.MentorEngine
+import app.vouch.feature.mentor.MentorScreen
 import app.vouch.feature.NewPromiseSheet
 import app.vouch.ui.Motion
 import app.vouch.ui.glass
@@ -63,6 +65,7 @@ object Routes {
     const val TODAY = "today"
     const val CIRCLE = "circle"
     const val YOU = "you"
+    const val MENTOR = "mentor"
     fun goal(id: String) = "goal/$id"
     fun capture(id: String) = "capture/$id"
     fun reps(id: String) = "reps/$id"
@@ -91,7 +94,7 @@ fun Modifier.zoomSource(key: String): Modifier {
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun VouchNavHost(store: DemoStore) {
+fun VouchNavHost(store: DemoStore, mentor: MentorEngine) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
@@ -110,6 +113,11 @@ fun VouchNavHost(store: DemoStore) {
                     popExitTransition = { fadeOut(tween(260)) },
                 ) {
                     screen(Routes.TODAY) { TodayScreen(store, nav, onNewPromise = { newPromise = true }) }
+                    screen(
+                        Routes.MENTOR,
+                        enter = { slideInVertically(Motion.smooth()) { it / 4 } + fadeIn() },
+                        exit = { slideOutVertically(Motion.smooth()) { it / 4 } + fadeOut() },
+                    ) { MentorScreen(store, mentor, nav) }
                     screen(Routes.CIRCLE) { CircleScreen(store, nav) }
                     screen(Routes.YOU) { YouScreen(store, nav) }
                     screen("goal/{id}") { GoalDetailScreen(store, nav, it.arg("id")) }

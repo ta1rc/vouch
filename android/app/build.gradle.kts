@@ -64,6 +64,7 @@ dependencies {
     implementation("com.google.mediapipe:tasks-vision:1.4.0")
 
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 
     testImplementation("junit:junit:4.13.2")
 }

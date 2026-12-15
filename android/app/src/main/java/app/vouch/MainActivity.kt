@@ -6,7 +6,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import android.graphics.Color as AColor
-import app.vouch.data.DemoStore
 import app.vouch.ui.VouchTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,10 +15,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(AColor.TRANSPARENT, AColor.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        val store = (application as? VouchApp)?.store ?: DemoStore()
+        val app = application as VouchApp
+        app.mentor.warmUp()
         setContent {
             VouchTheme {
-                VouchNavHost(store)
+                VouchNavHost(app.store, app.mentor)
             }
         }
     }

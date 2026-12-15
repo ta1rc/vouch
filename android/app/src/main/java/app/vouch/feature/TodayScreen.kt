@@ -118,6 +118,7 @@ fun TodayScreen(store: DemoStore, nav: NavHostController, onNewPromise: () -> Un
                 DayHero(
                     kept = kept.size, total = items.size, streak = state.streak,
                     friendsKept = keptToday, coach = coachLine(kept.size, items.size, doNow.size + anytime.size, missed.size),
+                    onCoach = { nav.navigate(Routes.MENTOR) },
                 )
             }
 
@@ -197,7 +198,7 @@ private fun coachLine(kept: Int, total: Int, open: Int, missed: Int): String = w
 }
 
 @Composable
-private fun DayHero(kept: Int, total: Int, streak: Int, friendsKept: List<String>, coach: String) {
+private fun DayHero(kept: Int, total: Int, streak: Int, friendsKept: List<String>, coach: String, onCoach: () -> Unit) {
     val c = oceanColors
     Column(
         Modifier
@@ -236,7 +237,17 @@ private fun DayHero(kept: Int, total: Int, streak: Int, friendsKept: List<String
         Spacer(Modifier.height(16.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line.copy(alpha = 0.7f)))
         Spacer(Modifier.height(14.dp))
-        Text(coach, fontFamily = Display, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 22.sp, color = c.ink)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).pressable(onCoach)) {
+            Text(coach, fontFamily = Display, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 22.sp, color = c.ink)
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(c.glow))
+                Spacer(Modifier.width(8.dp))
+                Text("Talk it through with your coach", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = c.glow)
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowForwardIos, null, tint = c.glow, modifier = Modifier.size(12.dp))
+            }
+        }
     }
 }
 
@@ -314,7 +325,7 @@ private fun GoalRow(item: GoalWithStatus, detail: String, action: String? = null
 }
 
 private fun proofHint(item: GoalWithStatus) =
-    (item.goal.proof as? ProofKind.Reps)?.let { "${it.target} reps · counted live" } ?: "Photo · checked on-device"
+    (item.goal.proof as? ProofKind.Reps)?.let { "${it.target} ${it.exercise.label} · counted live" } ?: "Photo · checked on-device"
 
 /** Polaroid-style tile for a kept promise. */
 @Composable
