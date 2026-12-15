@@ -56,7 +56,7 @@ Proof that couldn't be matched can still be shared, but your circle sees it as *
 
 <div align="center">
 <img src="docs/screenshots/today-groups.png" width="200" alt="Grouped Today screen">&nbsp;
-<img src="docs/screenshots/new-promise.png" width="200" alt="New promise">&nbsp;
+<img src="docs/screenshots/coach.png" width="200" alt="Coach">&nbsp;
 <img src="docs/screenshots/circle-feed.png" width="200" alt="Circle feed">
 </div>
 
